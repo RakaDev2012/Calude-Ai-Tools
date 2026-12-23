@@ -1,0 +1,28 @@
+name: fetch-rust-wasm
+on:
+  push:
+    paths: ['.github/workflows/fetch-rust-wasm.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download rust-std wasm32 (1.97.0)
+        run: |
+          set -e
+          mkdir -p rust-wasm
+          curl -fsSL -o rust-wasm/rust-std-1.97.0-wasm32-unknown-unknown.tar.xz \
+            https://static.rust-lang.org/dist/rust-std-1.97.0-wasm32-unknown-unknown.tar.xz
+          curl -fsSL -o rust-wasm/rust-std-1.97.0-wasm32-unknown-unknown.tar.xz.sha256 \
+            https://static.rust-lang.org/dist/rust-std-1.97.0-wasm32-unknown-unknown.tar.xz.sha256
+          (cd rust-wasm && sha256sum -c *.sha256 || true; ls -l)
+      - name: Commit
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add rust-wasm
+          git commit -m "Add rust-std 1.97.0 wasm32-unknown-unknown" || echo nothing
+          git push
