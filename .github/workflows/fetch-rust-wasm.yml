@@ -9,7 +9,12 @@ jobs:
   fetch:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Clone
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git clone https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }} repo
+          shopt -s dotglob; mv repo/* . ; rm -rf repo/.git.bak; ls -A
       - name: Download rust-std wasm32 (1.97.0)
         run: |
           set -e
